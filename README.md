@@ -160,9 +160,10 @@ The scanner prefers a missed finding over a wrong one:
 
 ## Author
 
-**Mohamed Abualsaud SM**
+**Author:** Mohamed Abu Al-Saud Izzat
+**Telegram:** [@A_Y_TR](https://t.me/A_Y_TR)
 
-&copy; 2026 Mohamed Abualsaud SM. All rights reserved.
+&copy; 2026 Mohamed Abu Al-Saud Izzat. All rights reserved.
 
 ## Disclaimer
 
