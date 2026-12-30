@@ -74,7 +74,7 @@ Builds the passive information block from the first response: server and powered
 
 ### `scanner/report.py`
 
-`to_json()` dumps `ScanResult.to_dict()`. `render_html()` builds a standalone report with inline CSS, so the exported file opens anywhere without the app.
+`to_json()` dumps `ScanResult.to_dict()`. `render_html()` builds a standalone report with inline CSS and no external assets, so the exported file opens anywhere without the app. It follows the same design as the dashboard: a KPI row, the severity distribution chart built from divs, colour-coded finding cards and the author footer.
 
 ### `scanner/store.py`
 
@@ -86,7 +86,13 @@ Normalises the target: adds a scheme when missing, accepts only http and https, 
 
 ### `templates/` and `static/`
 
-`base.html` holds the header, the legal banner and the footer. `index.html` is the scan form, `progress.html` the live progress page, `results.html` the findings view. `static/css/style.css` is the whole design; `static/js/app.js` only handles progress polling.
+`base.html` is the shell: a fixed sidebar with the brand, the contextual navigation and the author block, then a sticky top bar with the breadcrumb and the status chip, the legal banner, the content slot and the footer. `index.html` is the scan form, `progress.html` the live progress view (percent, bar, phase stepper, live counters, confirmed findings), `results.html` the findings view (KPI row, severity chart, colour-coded cards, passive panel).
+
+`static/css/style.css` is the whole design: one dark palette defined as custom properties at the top, severity colours per level, and the components the three pages share. `static/js/app.js` only polls `/api/scan/<id>` and updates the progress view; the API returns `counts` and the six most recent findings so the page can list them while the scan runs.
+
+### `tests/`
+
+`tests/test_web.py` seeds scan results into the store and exercises the routes, the status API and both exports without network access.
 
 ## Adding a new check
 

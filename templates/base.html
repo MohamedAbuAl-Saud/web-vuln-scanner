@@ -7,32 +7,65 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <header class="topbar">
+  <aside class="sidebar">
     <a class="brand" href="{{ url_for('index') }}">
-      <span class="logo">WVS</span>
+      <span class="brand-mark">WVS</span>
       <span class="brand-text">
         <strong>Web Vulnerability Scanner</strong>
-        <small>SQL Injection &middot; XSS &middot; CSRF &middot; Open Redirect</small>
+        <small>SQLi &middot; XSS &middot; CSRF &middot; Redirect</small>
       </span>
     </a>
-    <nav class="topnav">
-      <a class="nav-link" href="{{ url_for('index') }}">New scan</a>
-    </nav>
-  </header>
 
-  <div class="legal">
-    <strong>Authorized testing only.</strong>
-    Scan only systems you own or have written permission to test. Unauthorized scanning can be illegal.
+    <nav class="nav">
+      <span class="nav-label">Workspace</span>
+      <a class="nav-link {% if nav_active == 'scan' %}active{% endif %}" href="{{ url_for('index') }}">
+        <span class="nav-dot"></span> New scan
+      </a>
+      {% if result is defined and result %}
+      <a class="nav-link {% if nav_active == 'result' %}active{% endif %}" href="{{ url_for('scan_view', scan_id=result.scan_id) }}">
+        <span class="nav-dot"></span> {% if result.status == 'running' %}Running scan{% else %}Scan result{% endif %}
+      </a>
+      {% endif %}
+      <a class="nav-link" href="{{ url_for('index') }}#checks"><span class="nav-dot"></span> Checks</a>
+      {% if result is defined and result and result.status != 'running' %}
+      <a class="nav-link" href="{{ url_for('download_html', scan_id=result.scan_id) }}"><span class="nav-dot"></span> Export report</a>
+      {% endif %}
+      <span class="nav-label" style="margin-top:14px">Reference</span>
+      <a class="nav-link" href="{{ url_for('index') }}#engine"><span class="nav-dot"></span> How it tests</a>
+      <a class="nav-link" href="{{ url_for('index') }}#limits"><span class="nav-dot"></span> Scope and limits</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <strong>Mohamed Abu Al-Saud Izzat</strong>
+      Telegram <a href="https://t.me/A_Y_TR">@A_Y_TR</a><br>
+      &copy; 2026 Mohamed Abu Al-Saud Izzat.<br>All rights reserved.
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        {% block crumbs %}<span>Workspace</span><span class="sep">/</span><strong>New scan</strong>{% endblock %}
+      </div>
+      {% block status %}
+      <span class="status-chip"><span class="dot"></span> Ready</span>
+      {% endblock %}
+    </header>
+
+    <main class="content">
+      <div class="legal">
+        <strong>Authorized testing only.</strong>
+        <span>Scan only systems you own or have written permission to test. Unauthorized scanning can be illegal.</span>
+      </div>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <span>Web Vulnerability Scanner &middot; Flask &middot; four confirmed checks, no blind guessing</span>
+      <span>&copy; 2026 Mohamed Abu Al-Saud Izzat. All rights reserved.</span>
+    </footer>
   </div>
 
-  <main class="shell">
-    {% block content %}{% endblock %}
-  </main>
-
-  <footer class="footer">
-    <span>&copy; 2026 Mohamed Abu Al-Saud Izzat. All rights reserved.</span>
-    <span>Web Vulnerability Scanner &middot; Built with Flask</span>
-  </footer>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

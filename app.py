@@ -103,6 +103,11 @@ def scan_status(scan_id):
             "pages_crawled": result.pages_crawled,
             "points_tested": result.points_tested,
             "findings": len(result.findings),
+            "counts": result.counts(),
+            "recent": [
+                {"severity": item.severity, "title": item.title, "check": item.check}
+                for item in result.sorted_findings()[:6]
+            ],
             "error": result.error,
         }
     )

@@ -1,51 +1,56 @@
 {% extends "base.html" %}
 {% block title %}New scan - Web Vulnerability Scanner{% endblock %}
+{% block crumbs %}<span>Workspace</span><span class="sep">/</span><strong>New scan</strong>{% endblock %}
 {% block content %}
-<div class="layout">
-  <section class="panel panel-main">
-    <h1>Scan a target</h1>
-    <p class="sub">Enter a URL. The scanner crawls the site, finds parameters and forms, then confirms each finding with a repeated request before it is reported.</p>
+<div class="page-head">
+  <h1>Scan a target</h1>
+  <p>Enter a URL. The scanner crawls the site, maps every parameter and form, then confirms each finding with a repeated request before it is reported.</p>
+</div>
 
+<div class="grid-main">
+  <section class="panel">
     {% if error %}
     <div class="alert">{{ error }}</div>
     {% endif %}
 
-    <form class="scan-form" method="post" action="{{ url_for('create_scan') }}">
+    <form method="post" action="{{ url_for('create_scan') }}">
       <label class="field">
         <span>Target URL</span>
         <div class="input-row">
           <input type="text" name="target" value="{{ target }}" placeholder="https://example.com/page.php?id=1" autocomplete="off" spellcheck="false" required>
-          <button class="btn-primary" type="submit">Scan</button>
+          <button class="btn btn-primary" type="submit">Start scan</button>
         </div>
       </label>
 
-      <fieldset class="checks">
+      <fieldset class="checks" id="checks">
         <legend>Checks</legend>
-        {% for key, name, description in checks %}
-        <label class="check">
-          <input type="checkbox" name="checks" value="{{ key }}" {% if key in selected %}checked{% endif %}>
-          <span class="check-body">
-            <strong>{{ name }}</strong>
-            <small>{{ description }}</small>
-          </span>
-        </label>
-        {% endfor %}
+        <div class="check-grid">
+          {% for key, name, description in checks %}
+          <label class="check">
+            <input type="checkbox" name="checks" value="{{ key }}" {% if key in selected %}checked{% endif %}>
+            <span class="check-body">
+              <strong>{{ name }}</strong>
+              <small>{{ description }}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
       </fieldset>
 
       <div class="row-options">
-        <label class="field small">
+        <label class="field">
           <span>Crawl depth</span>
           <input type="number" name="depth" value="{{ settings.crawl_depth }}" min="0" max="4">
         </label>
-        <label class="field small">
+        <label class="field">
           <span>Max pages</span>
           <input type="number" name="max_pages" value="{{ settings.max_pages }}" min="1" max="200">
         </label>
-        <label class="field small">
-          <span>Request timeout</span>
+        <label class="field">
+          <span>Timeout</span>
           <input type="text" value="{{ settings.request_timeout }}s" disabled>
         </label>
-        <label class="field small">
+        <label class="field">
           <span>Workers</span>
           <input type="text" value="{{ settings.max_workers }}" disabled>
         </label>
@@ -53,30 +58,54 @@
     </form>
   </section>
 
-  <aside class="panel panel-side">
-    <h2>What gets tested</h2>
+  <aside class="panel">
+    <h2 class="card-title">What gets tested</h2>
+    <p class="card-sub">Four checks, each with its own confirmation rule.</p>
     <ul class="spec-list">
       <li>
         <strong>SQL Injection</strong>
-        <p>Error signatures for MySQL, MSSQL, PostgreSQL, Oracle and SQLite, boolean true/false response comparison, and time based delays with a zero delay control.</p>
+        <p>Error signatures for MySQL, MSSQL, PostgreSQL, Oracle and SQLite, boolean true/false comparison, and time based delays with a zero delay control.</p>
       </li>
       <li>
         <strong>Cross-Site Scripting</strong>
-        <p>Reflection is located first, the injection context is detected, then a context specific payload must return unencoded twice.</p>
+        <p>Reflection located first, injection context detected, then a context specific payload has to come back unencoded twice.</p>
       </li>
       <li>
         <strong>CSRF</strong>
-        <p>Token presence, token value across two sessions, token-less POST submissions, state changing GET requests and session cookie flags.</p>
+        <p>Token presence, token value across two sessions, token-less POST submissions, state changing GET requests and cookie flags.</p>
       </li>
       <li>
         <strong>Open Redirect</strong>
-        <p>URL parameters are tested with external destinations and the Location header must point off site, twice, before it counts.</p>
+        <p>URL parameters are tested with external destinations, and the Location header must point off site twice before it counts.</p>
       </li>
     </ul>
     <div class="side-note">
       <strong>Precision first</strong>
-      <p>Every finding needs a second confirming request and an evidence line. A reflection that is encoded, or a redirect that stays on the same host, is not reported.</p>
+      <p>A reflection that is encoded, or a redirect that stays on the same host, is not reported. Every finding carries its payload and the response evidence.</p>
     </div>
+  </aside>
+</div>
+
+<div class="grid-main" style="margin-top:18px">
+  <section class="panel" id="engine">
+    <h2 class="card-title">How a scan runs</h2>
+    <p class="card-sub">The same four phases you can watch live on the progress page.</p>
+    <dl class="passive-list">
+      <div><dt>1. Connecting</dt><dd>Target normalised, first response fetched, passive information collected.</dd></div>
+      <div><dt>2. Crawling</dt><dd>Same host pages followed up to the depth limit, every link, parameter and form recorded.</dd></div>
+      <div><dt>3. Testing</dt><dd>Each injection point and form runs the selected checks in a bounded worker pool, with a delay between requests.</dd></div>
+      <div><dt>4. Analysing</dt><dd>Only signals that appeared twice survive, then findings are sorted by severity and scored.</dd></div>
+    </dl>
+  </section>
+
+  <aside class="panel" id="limits">
+    <h2 class="card-title">Scope and limits</h2>
+    <p class="card-sub">What the scanner deliberately does not do.</p>
+    <ul class="spec-list">
+      <li><strong>No blind payload spraying</strong><p>Every payload is tied to a discovered parameter or form field, and every hit needs a second confirming response.</p></li>
+      <li><strong>No destructive requests</strong><p>Checks read and submit harmless markers. Nothing is deleted, uploaded or written to the target.</p></li>
+      <li><strong>Bounded by settings</strong><p>Page, point, worker and time limits live in the environment file, so a scan cannot run away.</p></li>
+    </ul>
   </aside>
 </div>
 {% endblock %}

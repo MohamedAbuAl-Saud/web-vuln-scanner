@@ -10,13 +10,17 @@ A Flask web application that runs four focused web vulnerability checks against 
 
 ## Screenshots
 
-The scan form, with the four checks and the crawl settings:
+The dashboard, with the scan form, the four checks and the crawl settings:
 
-![Scanner interface](static/screenshots/ui.png)
+![Scanner dashboard](docs/dashboard-empty.png)
 
-A scan result page, with severity, evidence and remediation for each confirmed finding:
+A scan in progress: phase stepper, live counters and findings as they are confirmed:
 
-![Scan results](static/screenshots/scan-results.png)
+![Scan running](docs/dashboard-running.png)
+
+The results view: KPI row, severity distribution chart and a colour-coded card per finding:
+
+![Scan results](docs/dashboard-results.png)
 
 ## What it checks
 
@@ -35,8 +39,9 @@ A scan also collects passive information from the first response: server header,
 - Rate limiting, request timeouts and a bounded worker pool.
 - Confirmation step for every finding, so a single odd response is never enough.
 - Severity levels (Critical, High, Medium, Low, Info) with payload, response evidence and remediation.
-- JSON and HTML report export from the results page.
-- Live progress page with pages crawled, injection points tested and findings so far.
+- JSON and HTML report export from the results page, the HTML one standalone and styled.
+- Dashboard interface: fixed sidebar navigation, KPI row, severity distribution chart and finding cards colour-coded by severity.
+- Live progress view with a phase stepper, pages crawled, injection points tested and findings as they are confirmed.
 - All settings in one `.env` file: timeouts, worker count, crawl depth, page and point limits, sleep seconds, active CSRF probing.
 
 ## Requirements
@@ -141,11 +146,22 @@ scanner/
   checks/xss.py         cross-site scripting
   checks/csrf.py        CSRF and cookie flags
   checks/open_redirect.py  open redirect
-templates/              Jinja pages: form, progress, results
-static/                 stylesheet, progress script, screenshots
+templates/              Jinja pages: sidebar shell, form, progress, results
+static/css/style.css    the whole design, one dark theme
+static/js/app.js        progress polling for the running scan view
+tests/test_web.py       route, API and export tests
+docs/screenshots/       the three screenshots above
 ```
 
 `DEVELOPER.md` explains what each module does and how the pieces connect.
+
+## Tests
+
+```bash
+python3 -m pytest tests -v
+```
+
+The suite covers the scan form, target validation, the running and finished views, the status API (counts and recent findings), the 404 paths and both exports. It uses seeded scan results, so it runs without network access and without starting a real scan.
 
 ## Notes on accuracy
 

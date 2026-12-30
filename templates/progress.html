@@ -1,19 +1,47 @@
 {% extends "base.html" %}
 {% block title %}Scanning {{ result.target }} - Web Vulnerability Scanner{% endblock %}
+{% block crumbs %}<span>Workspace</span><span class="sep">/</span><a href="{{ url_for('index') }}">New scan</a><span class="sep">/</span><strong>Running</strong>{% endblock %}
+{% block status %}
+<span class="status-chip running" id="status-chip"><span class="dot"></span> <span id="status-text">Scanning</span></span>
+{% endblock %}
 {% block content %}
-<section class="panel" data-scan-id="{{ result.scan_id }}" data-status="running" id="scan-progress">
-  <h1>Scanning</h1>
-  <p class="sub target-line">{{ result.target }}</p>
-  <div class="progress-track"><div class="progress-bar" id="progress-bar" style="width: {{ result.progress }}%"></div></div>
-  <div class="progress-meta">
-    <span id="phase-label">{{ result.phase|capitalize }}</span>
-    <span id="progress-value">{{ result.progress }}%</span>
+<section class="panel progress-card" id="scan-progress" data-scan-id="{{ result.scan_id }}" data-status="running">
+  <div class="progress-head">
+    <div>
+      <h1>Scanning target</h1>
+      <p class="target-line">{{ result.target }}</p>
+    </div>
+    <div class="progress-percent"><span id="progress-value">{{ result.progress }}</span>%</div>
   </div>
-  <dl class="run-stats">
-    <dt>Pages crawled</dt><dd id="stat-pages">{{ result.pages_crawled }}</dd>
-    <dt>Injection points tested</dt><dd id="stat-points">{{ result.points_tested }}</dd>
-    <dt>Findings so far</dt><dd id="stat-findings">{{ result.findings|length }}</dd>
-  </dl>
-  <p class="hint">Time based SQL injection tests add a short pause on purpose, so a full scan can take a couple of minutes.</p>
+
+  <div class="progress-track"><div class="progress-bar" id="progress-bar" style="width: {{ result.progress }}%"></div></div>
+
+  <div class="stepper" id="stepper">
+    {% for phase in ['connecting', 'crawling', 'testing', 'analysing', 'done'] %}
+    <div class="step {% if result.phase == phase %}current{% endif %}" data-phase="{{ phase }}">{{ phase|capitalize }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="live-grid">
+    <div class="live-stat"><span>Phase</span><strong id="phase-label">{{ result.phase|capitalize }}</strong></div>
+    <div class="live-stat"><span>Pages crawled</span><strong id="stat-pages">{{ result.pages_crawled }}</strong></div>
+    <div class="live-stat"><span>Points tested</span><strong id="stat-points">{{ result.points_tested }}</strong></div>
+  </div>
+
+  <div class="live-findings">
+    <h2>Findings confirmed so far (<span id="stat-findings">{{ result.findings|length }}</span>)</h2>
+    <div id="live-list">
+      {% for finding in result.sorted_findings()[:6] %}
+      <div class="live-item">
+        <span class="badge sev-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+        <span class="name">{{ finding.title }}</span>
+      </div>
+      {% else %}
+      <p class="live-empty" id="live-empty">Nothing confirmed yet. A finding is only listed after the second confirming request.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <p class="hint">Time based SQL injection tests add a short pause on purpose, so a full scan can take a couple of minutes. You can leave this page open; the result appears here when the scan finishes.</p>
 </section>
 {% endblock %}
