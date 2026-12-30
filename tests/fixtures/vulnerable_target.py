@@ -56,12 +56,14 @@ def create_app(hardened=False):
     @app.get("/sqli-error")
     def sqli_error():
         value = request.args.get("id", "1")
-        if "'" in value or '"' in value:
+        if not hardened and ("'" in value or '"' in value):
             return page(
                 "Product",
                 "<p>You have an error in your SQL syntax; check the manual that corresponds to your MySQL server "
                 "version for the right syntax to use near ''' at line 1</p>",
             )
+        if hardened:
+            return page("Product", f"<p>Product {html.escape(value)}</p>")
         return page("Product", f"<p>Product {value}</p>")
 
     @app.get("/sqli-safe")
@@ -72,6 +74,8 @@ def create_app(hardened=False):
     @app.get("/xss-reflect")
     def xss_reflect():
         value = request.args.get("q", "")
+        if hardened:
+            return page("Search", f"<p>Results for: {html.escape(value)}</p>")
         return page("Search", f"<p>Results for: {value}</p>")
 
     @app.get("/xss-encoded")
@@ -84,7 +88,8 @@ def create_app(hardened=False):
     @app.route("/xss-stored", methods=["GET", "POST"])
     def xss_stored():
         if request.method == "POST":
-            comments["items"].append(request.form.get("comment", ""))
+            value = request.form.get("comment", "")
+            comments["items"].append(html.escape(value) if hardened else value)
             return page("Comments", "<p>Thanks</p>")
         body = "".join(f"<div class='comment'>{item}</div>" for item in comments["items"])
         return page(
@@ -109,7 +114,8 @@ def create_app(hardened=False):
 
     @app.get("/xss-dom")
     def xss_dom():
-        return page("DOM", "<div id='out'></div><script>document.getElementById('out').innerHTML = location.hash;</script>")
+        sink = "textContent" if hardened else "innerHTML"
+        return page("DOM", f"<div id='out'></div><script>document.getElementById('out').{sink} = location.hash;</script>")
 
     @app.get("/xss-dom-safe")
     def xss_dom_safe():
@@ -118,6 +124,8 @@ def create_app(hardened=False):
     @app.route("/csrf-unsafe", methods=["GET", "POST"])
     def csrf_unsafe():
         if request.method == "POST":
+            if hardened and not request.form.get("csrf_token"):
+                return page("Rejected", "<p>Invalid token</p>")
             return page("Saved", "<p>Profile saved</p>")
         return page("Profile", '<form method="post"><input name="email" value="a@b.c"><button type="submit">Save</button></form>')
 
@@ -140,7 +148,7 @@ def create_app(hardened=False):
     @app.get("/redirect")
     def redirect_open():
         target = request.args.get("next", "/home")
-        if target.startswith(("http://", "https://", "//")) or "example.com" in target:
+        if not hardened and (target.startswith(("http://", "https://", "//")) or "example.com" in target):
             return Response("", status=302, headers={"Location": target})
         return page("Home", "<p>Home</p>")
 
@@ -154,6 +162,8 @@ def create_app(hardened=False):
     @app.get("/cmdi")
     def cmdi():
         value = request.args.get("host", "")
+        if hardened:
+            return page("Ping", "<pre>ping is disabled in this build</pre>")
         if "echo " in value:
             token = value.split("echo ", 1)[1].split()[0]
             return page("Ping", f"<pre>PING {value}\n{token}\n</pre>")
@@ -188,6 +198,8 @@ def create_app(hardened=False):
     @app.get("/file")
     def file_read():
         path = request.args.get("path", "")
+        if hardened:
+            return page("File", "<pre>readme</pre>")
         decoded = path.replace("%2f", "/").replace("%5c", "\\").replace("....//", "../")
         traversal = any(marker in decoded for marker in ("../", "..\\", "....//", "%2e%2e"))
         if traversal and ("etc/passwd" in decoded or "win.ini" in decoded):
@@ -203,6 +215,8 @@ def create_app(hardened=False):
     @app.get("/fetch")
     def fetch():
         url = request.args.get("url", "")
+        if hardened:
+            return page("Fetch", "<pre>blocked</pre>")
         lowered = url.lower()
         if any(marker in lowered for marker in ("127.0.0.1", "localhost", "169.254.169.254", "metadata.google.internal", "0.0.0.0", "[::1]", "127.1", "2130706433")):
             return page("Fetch", "<pre>ssrf-canary: internal resource</pre>")
@@ -215,6 +229,8 @@ def create_app(hardened=False):
     @app.post("/xml")
     def xml():
         body = request.get_data(as_text=True)
+        if hardened:
+            return page("XML", "<pre>doctype rejected</pre>")
         if "file:///etc/passwd" in body:
             return page("XML", "<pre>root:x:0:0:root:/root:/bin/bash\n</pre>")
         if "file:///c:/windows/win.ini" in body:
@@ -228,6 +244,8 @@ def create_app(hardened=False):
     @app.get("/render")
     def render():
         value = request.args.get("name", "")
+        if hardened:
+            return page("Hello", f"<p>Hello {html.escape(value)}</p>")
         rendered = value
         for expression, result in (("{{7*7}}", "49"), ("${7*7}", "49"), ("#{7*7}", "49"), ("<%= 7*7 %>", "49"), ("{{7*'7'}}", "7777777"), ("${{7*7}}", "49"), ("*{7*7}", "49"), ("@(7*7)", "49")):
             rendered = rendered.replace(expression, result)
