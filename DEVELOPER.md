@@ -92,26 +92,5 @@ Normalises the target: adds a scheme when missing, accepts only http and https, 
 
 ### `tests/`
 
-`tests/test_web.py` seeds scan results into the store and exercises the routes, the status API and both exports without network access.
+`tests/test_web.py` drives the web layer with seeded results. `tests/test_checks.py` boots `tests/fixtures/vulnerable_target.py` in two modes on random ports and runs every check against both: a true positive endpoint that must be reported and a hardened twin that must stay silent. The fixture covers all ten classes.
 
-## Adding a new check
-
-1. Create `scanner/checks/your_check.py` with `CHECK`, a `run(point, session, context)` function returning a list of `Finding`, and the same confirmation habit: two signals before a finding.
-2. Add payloads or patterns to `scanner/payloads.py`.
-3. Register the module in `CHECK_MODULES` in `scanner/engine.py` and add an entry to `AVAILABLE_CHECKS` in `app.py` so it appears in the form.
-4. Keep the finding evidence short and concrete: what was sent, what came back, why it proves the issue.
-
-## Changing limits and behaviour
-
-- Speed and load: `MAX_WORKERS`, `REQUEST_DELAY`, `REQUEST_TIMEOUT`.
-- Coverage: `CRAWL_DEPTH`, `MAX_PAGES`, `MAX_INJECTION_POINTS`.
-- Time based SQL injection: `TIME_BASED_ENABLED`, `SQLI_SLEEP_SECONDS`, `MAX_TIME_BASED_TESTS`.
-- CSRF probing: `CSRF_ACTIVE_PROBE`. Turn it off if you do not want the scanner to submit forms at all; forms without a token will then be reported at medium confidence from the markup alone.
-- Total scan ceiling: `MAX_SCAN_SECONDS`.
-
-## Things to keep in mind
-
-- The store is in memory and single process. Do not run the app with multiple workers unless you replace `scanner/store.py`.
-- The CSRF probe sends a real POST with the form's default values. That is why forms whose action or field names look destructive are skipped.
-- `VERIFY_TLS` is false by default so self signed targets can be scanned. Turn it on when you scan production sites.
-- Every finding must stay explainable from its own evidence line. If a check cannot show evidence, it should not report.

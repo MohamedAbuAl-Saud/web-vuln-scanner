@@ -70,6 +70,7 @@ def _token_identity(form, settings):
 
 def analyze_forms(forms, session, context):
     findings = []
+    context.count(CHECK, checks=1, payloads=len(forms))
     settings = context.settings
     seen = set()
     for form in forms:
@@ -197,6 +198,7 @@ def analyze_forms(forms, session, context):
 
 def analyze_cookies(cookie_headers, context, https):
     findings = []
+    context.count(CHECK, checks=1)
     for raw in cookie_headers:
         parts = [item.strip() for item in raw.split(";")]
         if not parts:

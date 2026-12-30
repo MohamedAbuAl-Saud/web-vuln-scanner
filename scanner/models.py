@@ -126,6 +126,7 @@ class ScanResult:
     passive: PassiveInfo = field(default_factory=PassiveInfo)
     options: dict = field(default_factory=dict)
     checks_run: list = field(default_factory=list)
+    stats: dict = field(default_factory=dict)
 
     def counts(self):
         result = {name: 0 for name in SEVERITY_ORDER}
@@ -151,6 +152,7 @@ class ScanResult:
             "error": self.error,
             "options": self.options,
             "checks_run": self.checks_run,
+            "stats": self.stats,
             "summary": {
                 "total": len(self.findings),
                 "by_severity": self.counts(),

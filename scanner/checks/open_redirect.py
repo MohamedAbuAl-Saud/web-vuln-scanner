@@ -50,7 +50,14 @@ def run(point, session, context):
     findings = []
     if not _interesting(point):
         return findings
+    context.count(CHECK, checks=1)
+    context.count(CHECK, payloads=1)
+    baseline_response, _, _, baseline_error = _send(session, point, point.params.get(point.param, ""))
+    if baseline_response is not None and not baseline_error:
+        if _external(baseline_response.headers.get("Location", "")):
+            return findings
     for payload in REDIRECT_PAYLOADS:
+        context.count(CHECK, payloads=1)
         response, body, _, error = _send(session, point, payload)
         if response is None or error:
             continue
@@ -59,6 +66,7 @@ def run(point, session, context):
         location = response.headers.get("Location", "")
         if not _external(location):
             continue
+        context.count(CHECK, payloads=1)
         confirm, confirm_body, _, confirm_error = _send(session, point, payload)
         if confirm is None or confirm_error:
             continue

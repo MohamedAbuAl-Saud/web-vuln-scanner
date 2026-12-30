@@ -12,27 +12,27 @@
       <span class="brand-mark">WVS</span>
       <span class="brand-text">
         <strong>Web Vulnerability Scanner</strong>
-        <small>SQLi &middot; XSS &middot; CSRF &middot; Redirect</small>
+        <small>Ten vulnerability classes</small>
       </span>
     </a>
 
     <nav class="nav">
       <span class="nav-label">Workspace</span>
       <a class="nav-link {% if nav_active == 'scan' %}active{% endif %}" href="{{ url_for('index') }}">
-        <span class="nav-dot"></span> New scan
+        New scan
       </a>
       {% if result is defined and result %}
       <a class="nav-link {% if nav_active == 'result' %}active{% endif %}" href="{{ url_for('scan_view', scan_id=result.scan_id) }}">
-        <span class="nav-dot"></span> {% if result.status == 'running' %}Running scan{% else %}Scan result{% endif %}
+        {% if result.status == 'running' %}Running scan{% else %}Scan result{% endif %}
       </a>
       {% endif %}
-      <a class="nav-link" href="{{ url_for('index') }}#checks"><span class="nav-dot"></span> Checks</a>
+      <a class="nav-link" href="{{ url_for('index') }}#checks">Checks</a>
       {% if result is defined and result and result.status != 'running' %}
-      <a class="nav-link" href="{{ url_for('download_html', scan_id=result.scan_id) }}"><span class="nav-dot"></span> Export report</a>
+      <a class="nav-link" href="{{ url_for('download_html', scan_id=result.scan_id) }}">Export report</a>
       {% endif %}
       <span class="nav-label" style="margin-top:14px">Reference</span>
-      <a class="nav-link" href="{{ url_for('index') }}#engine"><span class="nav-dot"></span> How it tests</a>
-      <a class="nav-link" href="{{ url_for('index') }}#limits"><span class="nav-dot"></span> Scope and limits</a>
+      <a class="nav-link" href="{{ url_for('index') }}#engine">How it tests</a>
+      <a class="nav-link" href="{{ url_for('index') }}#limits">Scope and limits</a>
     </nav>
 
     <div class="sidebar-foot">
@@ -61,7 +61,7 @@
     </main>
 
     <footer class="footer">
-      <span>Web Vulnerability Scanner &middot; Flask &middot; four confirmed checks, no blind guessing</span>
+      <span>Web Vulnerability Scanner &middot; Flask &middot; ten classes, every finding confirmed twice</span>
       <span>&copy; 2026 Mohamed Abu Al-Saud Izzat. All rights reserved.</span>
     </footer>
   </div>

@@ -52,11 +52,17 @@ def parse_forms(body, page_url):
             name = element.get("name")
             if not name:
                 continue
+            value = element.get("value") or ""
+            if element.name == "select":
+                chosen = element.find("option", selected=True) or element.find("option")
+                value = (chosen.get("value") or chosen.get_text(strip=True)) if chosen else ""
+            elif element.name == "textarea":
+                value = element.get_text(strip=True)
             fields.append(
                 {
                     "name": name,
                     "type": (element.get("type") or element.name or "text").lower(),
-                    "value": element.get("value") or "",
+                    "value": value,
                 }
             )
         names = [item["name"] for item in fields]

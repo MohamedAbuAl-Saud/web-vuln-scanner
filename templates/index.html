@@ -60,28 +60,22 @@
 
   <aside class="panel">
     <h2 class="card-title">What gets tested</h2>
-    <p class="card-sub">Four checks, each with its own confirmation rule.</p>
+    <p class="card-sub">Ten classes, each with its own payload set and confirmation rule.</p>
     <ul class="spec-list">
-      <li>
-        <strong>SQL Injection</strong>
-        <p>Error signatures for MySQL, MSSQL, PostgreSQL, Oracle and SQLite, boolean true/false comparison, and time based delays with a zero delay control.</p>
-      </li>
-      <li>
-        <strong>Cross-Site Scripting</strong>
-        <p>Reflection located first, injection context detected, then a context specific payload has to come back unencoded twice.</p>
-      </li>
-      <li>
-        <strong>CSRF</strong>
-        <p>Token presence, token value across two sessions, token-less POST submissions, state changing GET requests and cookie flags.</p>
-      </li>
-      <li>
-        <strong>Open Redirect</strong>
-        <p>URL parameters are tested with external destinations, and the Location header must point off site twice before it counts.</p>
-      </li>
+      <li><strong>SQL Injection</strong><p>Error, boolean and time based tests across MySQL, MSSQL, PostgreSQL, Oracle, SQLite and generic drivers.</p></li>
+      <li><strong>Cross-Site Scripting</strong><p>Reflected, stored and DOM, across HTML body, attribute, script, tag and URL contexts.</p></li>
+      <li><strong>CSRF</strong><p>Token presence, token identity across sessions, token-less submissions and cookie flags.</p></li>
+      <li><strong>Open Redirect</strong><p>Six bypass shapes, each needing an off-site Location twice.</p></li>
+      <li><strong>OS Command Injection</strong><p>Output markers and shell sleep with a zero delay control.</p></li>
+      <li><strong>Path Traversal / LFI</strong><p>Plain, dotted, encoded and double encoded traversal against file parameters.</p></li>
+      <li><strong>SSRF</strong><p>Loopback, private ranges and cloud metadata endpoints on URL parameters.</p></li>
+      <li><strong>XXE</strong><p>File read entities, parameter entities, PHP filters and XInclude.</p></li>
+      <li><strong>SSTI</strong><p>Engine fingerprinting with a safe arithmetic proof, never a system command.</p></li>
+      <li><strong>Security Misconfiguration</strong><p>Headers, cookie flags, exposed dot files, server status and directory listing.</p></li>
     </ul>
     <div class="side-note">
       <strong>Precision first</strong>
-      <p>A reflection that is encoded, or a redirect that stays on the same host, is not reported. Every finding carries its payload and the response evidence.</p>
+      <p>Every class baselines the normal response, then needs the same signal twice. A reflection that is encoded, a delay that does not repeat, or a redirect that stays on the same host is never reported.</p>
     </div>
   </aside>
 </div>

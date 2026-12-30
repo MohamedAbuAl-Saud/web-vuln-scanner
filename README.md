@@ -24,21 +24,33 @@ The results view: KPI row, severity distribution chart and a colour-coded card p
 
 ## What it checks
 
-| Check | How it decides a finding is real |
-| --- | --- |
-| **SQL Injection** | Error based payloads matched against MySQL, MSSQL, PostgreSQL, Oracle and SQLite error signatures, boolean based comparison of a true and a false condition, and time based payloads with a zero delay control. Each signal has to appear twice. |
-| **Cross-Site Scripting** | A unique marker is sent first to locate the reflection, the injection context is detected (HTML body, attribute, script block, tag), then a context specific payload has to return unencoded in two separate responses. Encoded reflections are ignored. |
-| **CSRF** | Every form is analysed for a token field, the token value is compared across two fresh sessions, token-less POST submissions are attempted, state changing GET requests are flagged, and session cookies are checked for SameSite, Secure and HttpOnly. |
-| **Open Redirect** | URL style parameters are tested with external destinations. The finding needs a 3xx response whose Location header points to an outside host, confirmed twice. A redirect that stays on the same host is not reported. |
+Ten classes, each with its own payload set and its own confirmation rule. Every class baselines the normal response first and needs the same signal twice before it reports anything.
 
-A scan also collects passive information from the first response: server header, powered by header, detected technologies and missing security headers. It is displayed separately and is never scored as a vulnerability.
+| Class | Payloads and confirmation |
+| --- | --- |
+| **SQL Injection** | Error, boolean and time based tests across MySQL, MSSQL, PostgreSQL, Oracle, SQLite and generic drivers. The error signature must be absent from the baseline and repeat; boolean pairs must separate the true and false branch twice with the original request closer to the true one; time based payloads need the delay twice plus a zero delay control. |
+| **Cross-Site Scripting** | Reflected across HTML body, attribute, script, tag and URL contexts, stored through form submissions, and DOM sinks fed by client side sources. The payload must come back unencoded, in the detected context, twice. |
+| **CSRF** | Token presence, token identity across two sessions, token-less POST submissions, state changing GET requests, and cookie SameSite, Secure and HttpOnly flags. |
+| **Open Redirect** | Six bypass shapes: absolute, protocol relative, backslash, scheme-less, userinfo and percent encoded. The Location header must point off site twice, and the original value must not already redirect. |
+| **OS Command Injection** | Output markers across eight separators, and shell sleep with a zero delay control. A reflected payload that never executes is not reported. |
+| **Path Traversal / LFI** | Plain, dotted, encoded, double encoded and backslash traversal against file parameters. The file marker must be absent from the baseline and appear twice. |
+| **SSRF** | Loopback, private ranges, decimal and IPv6 forms and cloud metadata endpoints on URL parameters. An internal marker must return twice, with the payload itself stripped from the response first so a reflected URL is never a finding. |
+| **XXE** | File read entities, parameter entities, PHP filter wrappers and XInclude, sent as an XML body. The file marker must return twice. |
+| **SSTI** | Engine fingerprinting across Jinja2, Twig, Freemarker, Spring, ERB, Handlebars, Thymeleaf and Razor, proven with a safe arithmetic expression. Nothing is executed on the server. |
+| **Security Misconfiguration** | Missing security headers, server version disclosure, session cookies without Secure, HttpOnly or SameSite, exposed dot files such as `.git` and `.env`, server status pages and directory listing. |
+
+A scan also collects passive information from the first response: server header, powered by header, detected technologies and missing security headers.
+
+Every finding carries the payload, the response evidence, the parameter and a remediation line. The results page and the HTML export both show a per class breakdown of how many test cases and payloads each class ran.
 
 ## Features
 
 - Depth limited crawler that discovers same host pages, links, query parameters and forms.
 - Rate limiting, request timeouts and a bounded worker pool.
 - Confirmation step for every finding, so a single odd response is never enough.
+- Ten vulnerability classes, each with a payload set and a double confirmation rule.
 - Severity levels (Critical, High, Medium, Low, Info) with payload, response evidence and remediation.
+- Per class coverage counters: test cases, payloads sent and findings, shown on the results page and in the export.
 - JSON and HTML report export from the results page, the HTML one standalone and styled.
 - Dashboard interface: fixed sidebar navigation, KPI row, severity distribution chart and finding cards colour-coded by severity.
 - Live progress view with a phase stepper, pages crawled, injection points tested and findings as they are confirmed.
@@ -142,10 +154,17 @@ scanner/
   report.py             JSON and standalone HTML reports
   store.py              in-memory scan store with expiry
   validation.py         target URL validation
+  checks/common.py      request, similarity and snippet helpers shared by the checks
   checks/sqli.py        SQL injection
-  checks/xss.py         cross-site scripting
+  checks/xss.py         reflected, stored and DOM cross-site scripting
   checks/csrf.py        CSRF and cookie flags
   checks/open_redirect.py  open redirect
+  checks/cmdi.py        OS command injection
+  checks/traversal.py   path traversal and local file inclusion
+  checks/ssrf.py        server side request forgery
+  checks/xxe.py         XML external entity injection
+  checks/ssti.py        server side template injection
+  checks/misconfig.py   headers, cookies, exposed files, directory listing
 templates/              Jinja pages: sidebar shell, form, progress, results
 static/css/style.css    the whole design, one dark theme
 static/js/app.js        progress polling for the running scan view
@@ -161,7 +180,9 @@ docs/screenshots/       the three screenshots above
 python3 -m pytest tests -v
 ```
 
-The suite covers the scan form, target validation, the running and finished views, the status API (counts and recent findings), the 404 paths and both exports. It uses seeded scan results, so it runs without network access and without starting a real scan.
+`tests/test_web.py` covers the scan form, target validation, the running and finished views, the status API, the 404 paths and both exports, using seeded scan results.
+
+`tests/test_checks.py` starts a deliberately vulnerable Flask target in two modes, vulnerable and hardened, and runs every class against both. Each of the ten classes has a true positive case that must be reported and a false positive case that must stay silent.
 
 ## Notes on accuracy
 

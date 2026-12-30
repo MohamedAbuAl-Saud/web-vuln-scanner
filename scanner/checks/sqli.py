@@ -39,14 +39,16 @@ def _snippet(body, needle, width=200):
     return body[start:start + width].replace("\n", " ").strip()
 
 
-def _stable_error(session, point, baseline):
+def _stable_error(session, point, baseline, context):
     for payload in ERROR_PAYLOADS:
+        context.count(CHECK, payloads=1)
         response, body, _, error = _send(session, point, payload)
         if response is None or error:
             continue
         dbms, matched = _signature(body)
         if not dbms or matched in baseline:
             continue
+        context.count(CHECK, payloads=1)
         second, second_body, _, _ = _send(session, point, payload)
         if second is None:
             continue
@@ -88,8 +90,9 @@ def _similarity(first, second):
     return difflib.SequenceMatcher(None, left, right).ratio()
 
 
-def _boolean(session, point, baseline):
+def _boolean(session, point, baseline, context):
     for true_payload, false_payload in BOOLEAN_PAIRS:
+        context.count(CHECK, payloads=2)
         first_true = _send(session, point, true_payload)
         first_false = _send(session, point, false_payload)
         if first_true[0] is None or first_false[0] is None:
@@ -106,6 +109,7 @@ def _boolean(session, point, baseline):
         baseline_false = _similarity(baseline, false_body)
         if baseline_true <= baseline_false:
             continue
+        context.count(CHECK, payloads=2)
         second_true = _send(session, point, true_payload)
         second_false = _send(session, point, false_payload)
         if second_true[0] is None or second_false[0] is None:
@@ -147,6 +151,7 @@ def _time_based(session, point, context):
         if not context.time_budget.take():
             return None
         payload = payload_template.format(s=sleep_seconds)
+        context.count(CHECK, payloads=1)
         response, body, elapsed, error = _send(session, point, payload)
         if response is None or error:
             continue
@@ -155,11 +160,13 @@ def _time_based(session, point, context):
         if not context.time_budget.take():
             return None
         control = control_template.format(s=sleep_seconds)
+        context.count(CHECK, payloads=1)
         control_response, control_body, control_elapsed, control_error = _send(session, point, control)
         if control_response is None or control_error:
             continue
         if control_elapsed > baseline_elapsed + sleep_seconds * 0.6:
             continue
+        context.count(CHECK, payloads=1)
         second, second_body, second_elapsed, second_error = _send(session, point, payload)
         if second is None or second_error:
             continue
@@ -190,11 +197,12 @@ def _time_based(session, point, context):
 
 def run(point, session, context):
     findings = []
+    context.count(CHECK, checks=1)
     baseline = context.baseline_body
-    error_finding = _stable_error(session, point, baseline)
+    error_finding = _stable_error(session, point, baseline, context)
     if error_finding:
         return [error_finding]
-    boolean_finding = _boolean(session, point, baseline)
+    boolean_finding = _boolean(session, point, baseline, context)
     if boolean_finding:
         return [boolean_finding]
     if context.settings.time_based_enabled:

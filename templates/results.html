@@ -25,6 +25,26 @@
   <div class="kpi"><span>Duration</span><strong>{{ '%.1f'|format(result.duration_seconds) }}s</strong></div>
 </div>
 
+<section class="panel" style="margin-bottom:18px">
+  <h2 class="card-title">Coverage by class</h2>
+  <p class="card-sub">How many test cases and payloads each class ran in this scan.</p>
+  <table class="table">
+    <thead>
+      <tr><th>Class</th><th class="num">Checks</th><th class="num">Payloads</th><th class="num">Findings</th></tr>
+    </thead>
+    <tbody>
+      {% for name, values in result.stats.items() %}
+      <tr>
+        <td class="name">{{ name }}</td>
+        <td class="num">{{ values.checks }}</td>
+        <td class="num">{{ values.payloads }}</td>
+        <td class="num {% if values.findings == 0 %}zero{% endif %}">{{ values.findings }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
 <div class="grid-results">
   <section class="findings">
     <h2 class="section-title">Findings <span>&middot; {{ findings|length }} confirmed</span></h2>

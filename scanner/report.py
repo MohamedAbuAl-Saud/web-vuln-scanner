@@ -4,11 +4,11 @@ import json
 from .models import SEVERITY_ORDER
 
 SEVERITY_COLORS = {
-    "Critical": "#f0475a",
-    "High": "#ff8a3d",
-    "Medium": "#f4c430",
-    "Low": "#4aa8ff",
-    "Info": "#7c8da6",
+    "Critical": "#dc2626",
+    "High": "#ea580c",
+    "Medium": "#d97706",
+    "Low": "#2563eb",
+    "Info": "#64748b",
 }
 
 
@@ -25,16 +25,14 @@ def _escape(value):
 
 
 def _severity_badge(severity):
-    color = SEVERITY_COLORS.get(severity, "#7c8da6")
-    dark = severity in {"Critical", "High", "Medium", "Info"}
-    text = "#0a0d12" if dark else "#ffffff"
+    color = SEVERITY_COLORS.get(severity, "#64748b")
     return (
-        f'<span class="badge" style="background:{color};color:{text}">{_escape(severity)}</span>'
+        f'<span class="badge" style="background:{color};color:#ffffff">{_escape(severity)}</span>'
     )
 
 
 def _finding_block(finding):
-    color = SEVERITY_COLORS.get(finding.severity, "#7c8da6")
+    color = SEVERITY_COLORS.get(finding.severity, "#64748b")
     return f"""
     <article class="finding" style="border-left-color:{color}">
       <header class="finding-head">
@@ -70,7 +68,7 @@ def _chart(counts):
     for name in SEVERITY_ORDER:
         count = counts.get(name, 0)
         width = round(count / top * 100, 1) if top else 0
-        color = SEVERITY_COLORS.get(name, "#7c8da6")
+        color = SEVERITY_COLORS.get(name, "#64748b")
         rows.append(
             f'<div class="chart-row"><span class="chart-label">{_escape(name)}</span>'
             f'<span class="chart-track"><span class="chart-fill" style="width:{width}%;background:{color}"></span></span>'
@@ -88,6 +86,17 @@ def render_html(result):
     )
     passive = result.passive
     total = len(findings)
+    coverage_rows = "".join(
+        f'<tr><td>{_escape(name)}</td><td class="num">{values.get("checks", 0)}</td>'
+        f'<td class="num">{values.get("payloads", 0)}</td><td class="num">{values.get("findings", 0)}</td></tr>'
+        for name, values in (result.stats or {}).items()
+    )
+    coverage = (
+        '<table class="table"><thead><tr><th>Class</th><th class="num">Checks</th>'
+        '<th class="num">Payloads</th><th class="num">Findings</th></tr></thead><tbody>'
+        + coverage_rows
+        + "</tbody></table>"
+    )
     high_plus = counts.get("Critical", 0) + counts.get("High", 0)
     return f"""<!doctype html>
 <html lang="en">
@@ -96,62 +105,75 @@ def render_html(result):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan report - {_escape(result.target)}</title>
 <style>
-  :root {{ color-scheme: dark; }}
+  :root {{ color-scheme: light; }}
   * {{ box-sizing: border-box; }}
-  body {{ margin:0; padding:36px 24px 48px; background:#090c11; color:#e6edf3;
+  body {{ margin:0; padding:36px 24px 48px; background:#f5f7fa; color:#101828;
          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
          font-size:14px; line-height:1.55; }}
   .wrap {{ max-width:1080px; margin:0 auto; }}
-  .brand {{ display:flex; align-items:center; gap:10px; padding-bottom:18px; border-bottom:1px solid #1e2836; }}
+  .brand {{ display:flex; align-items:center; gap:10px; padding-bottom:18px; border-bottom:1px solid #e2e8f0; }}
   .mark {{ width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
-          background:linear-gradient(140deg,#2dd4bf,#1d7f8c); color:#06151a; font-weight:700; font-size:13px; }}
+          background:linear-gradient(140deg,#14b8a6,#0f766e); color:#ffffff; font-weight:700; font-size:13px;
+          box-shadow:0 1px 2px rgba(16,24,40,.08); }}
   .brand strong {{ font-size:14px; display:block; }}
-  .brand small {{ color:#8e9cae; font-size:11.5px; }}
+  .brand small {{ color:#5f6b7d; font-size:11.5px; }}
   h1 {{ font-size:22px; margin:22px 0 4px; letter-spacing:-0.01em; }}
   h2 {{ font-size:15px; margin:30px 0 12px; }}
-  h4 {{ margin:14px 0 5px; font-size:10.5px; color:#6f7d90; letter-spacing:.09em; text-transform:uppercase; }}
-  .muted {{ color:#8e9cae; font-size:12.5px; margin:0; }}
-  .target {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#c6d2e0; font-size:13px; word-break:break-all; }}
+  h4 {{ margin:14px 0 5px; font-size:10.5px; color:#8a95a5; letter-spacing:.09em; text-transform:uppercase; }}
+  .muted {{ color:#5f6b7d; font-size:12.5px; margin:0; }}
+  .target {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#344054; font-size:13px; word-break:break-all; }}
   .kpis {{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:22px 0; }}
-  .kpi {{ background:#111823; border:1px solid #1e2836; border-radius:11px; padding:14px 16px; }}
-  .kpi span {{ display:block; color:#8e9cae; font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; }}
+  .kpi {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:11px; padding:14px 16px;
+         box-shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }}
+  .kpi span {{ display:block; color:#5f6b7d; font-size:10.5px; text-transform:uppercase; letter-spacing:.09em; }}
   .kpi strong {{ display:block; margin-top:6px; font-size:21px; }}
-  .kpi.accent strong {{ color:#2dd4bf; }}
-  .chart {{ background:#111823; border:1px solid #1e2836; border-radius:11px; padding:16px 18px; margin-bottom:22px; }}
+  .kpi.accent strong {{ color:#0f766e; }}
+  .chart {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:11px; padding:16px 18px; margin-bottom:22px;
+           box-shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }}
   .chart-row {{ display:grid; grid-template-columns:78px 1fr 42px; gap:10px; align-items:center; margin-bottom:8px; }}
   .chart-row:last-child {{ margin-bottom:0; }}
-  .chart-label {{ font-size:11px; color:#8e9cae; text-transform:uppercase; letter-spacing:.06em; }}
-  .chart-track {{ height:8px; border-radius:999px; background:#0c121a; overflow:hidden; display:block; }}
+  .chart-label {{ font-size:11px; color:#5f6b7d; text-transform:uppercase; letter-spacing:.06em; }}
+  .chart-track {{ height:8px; border-radius:999px; background:#eef2f7; overflow:hidden; display:block; }}
   .chart-fill {{ height:100%; border-radius:999px; display:block; min-width:2px; }}
-  .chart-count {{ text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:#c6d2e0; }}
-  .finding {{ background:#111823; border:1px solid #1e2836; border-left:3px solid #7c8da6;
-             border-radius:11px; padding:16px 18px; margin-bottom:12px; }}
+  .chart-count {{ text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px; color:#344054; }}
+  .finding {{ background:#ffffff; border:1px solid #e2e8f0; border-left:3px solid #64748b;
+             border-radius:11px; padding:16px 18px; margin-bottom:12px;
+             box-shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }}
   .finding-head {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px; }}
   .finding h3 {{ margin:0 0 10px; font-size:14.5px; font-weight:600; }}
   .badge {{ font-size:10.5px; font-weight:650; letter-spacing:.06em; text-transform:uppercase;
-           padding:3px 8px; border-radius:5px; }}
-  .tag {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#9fb0c3;
-         border:1px solid #1e2836; border-radius:5px; padding:2px 7px; }}
-  .confidence {{ color:#6f7d90; font-size:11.5px; margin-left:auto; }}
+           padding:3px 8px; border-radius:5px; color:#ffffff; }}
+  .tag {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#475467;
+         border:1px solid #e2e8f0; border-radius:5px; padding:2px 7px; background:#fbfcfe; }}
+  .confidence {{ color:#8a95a5; font-size:11.5px; margin-left:auto; }}
   .meta {{ display:grid; grid-template-columns:84px 1fr; gap:4px 10px; margin:0 0 12px; font-size:12px; }}
-  .meta dt {{ color:#6f7d90; }}
+  .meta dt {{ color:#8a95a5; }}
   .meta dd {{ margin:0; word-break:break-all; }}
   code, pre {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; }}
-  code {{ color:#c6d2e0; }}
-  pre {{ margin:0; padding:10px 12px; background:#0a0f15; border:1px solid #18202c; border-radius:8px;
-        color:#c6d2e0; white-space:pre-wrap; word-break:break-word; }}
-  .body {{ margin:0 0 12px; color:#b3c0cf; font-size:12.5px; }}
+  code {{ color:#344054; }}
+  pre {{ margin:0; padding:10px 12px; background:#f8fafc; border:1px solid #edf1f6; border-radius:8px;
+        color:#344054; white-space:pre-wrap; word-break:break-word; }}
+  .body {{ margin:0 0 12px; color:#475467; font-size:12.5px; }}
   .evidence {{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }}
-  .empty {{ color:#8e9cae; }}
-  .empty strong {{ color:#e6edf3; display:block; margin-bottom:4px; }}
-  .facts {{ display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; background:#111823;
-           border:1px solid #1e2836; border-radius:11px; padding:16px 18px; margin:0; }}
-  .facts div {{ border-bottom:1px solid #18202c; padding-bottom:8px; }}
-  .facts dt {{ color:#6f7d90; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; }}
+  .empty {{ color:#5f6b7d; }}
+  .empty strong {{ color:#101828; display:block; margin-bottom:4px; }}
+  .table {{ width:100%; border-collapse:collapse; font-size:12.5px; background:#ffffff;
+           border:1px solid #e2e8f0; border-radius:11px; overflow:hidden;
+           box-shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }}
+  .table th {{ text-align:left; color:#8a95a5; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em;
+              padding:9px 12px; border-bottom:1px solid #e2e8f0; font-weight:600; }}
+  .table td {{ padding:9px 12px; border-bottom:1px solid #edf1f6; }}
+  .table tr:last-child td {{ border-bottom:0; }}
+  .table td.num, .table th.num {{ text-align:right; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }}
+  .facts {{ display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; background:#ffffff;
+           border:1px solid #e2e8f0; border-radius:11px; padding:16px 18px; margin:0;
+           box-shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06); }}
+  .facts div {{ border-bottom:1px solid #edf1f6; padding-bottom:8px; }}
+  .facts dt {{ color:#8a95a5; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; }}
   .facts dd {{ margin:2px 0 0; font-size:12.5px; }}
-  footer {{ margin-top:34px; padding-top:16px; border-top:1px solid #1e2836; color:#5f6d80; font-size:11.5px; }}
-  footer strong {{ color:#9fb0c3; font-weight:600; }}
-  footer a {{ color:#2dd4bf; text-decoration:none; }}
+  footer {{ margin-top:34px; padding-top:16px; border-top:1px solid #e2e8f0; color:#8a95a5; font-size:11.5px; }}
+  footer strong {{ color:#2b3648; font-weight:600; }}
+  footer a {{ color:#0f766e; text-decoration:none; }}
   @media (max-width:760px) {{
     .kpis {{ grid-template-columns:repeat(2,minmax(0,1fr)); }}
     .evidence, .facts {{ grid-template-columns:1fr; }}
@@ -182,6 +204,9 @@ def render_html(result):
 
   <h2>Distribution by severity</h2>
   <div class="chart">{_chart(counts)}</div>
+
+  <h2>Coverage by class</h2>
+  {coverage}
 
   <h2>Findings</h2>
   {body}

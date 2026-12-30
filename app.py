@@ -14,10 +14,16 @@ app.config["SECRET_KEY"] = settings.secret_key
 store = ScanStore(settings.result_ttl)
 
 AVAILABLE_CHECKS = [
-    ("sqli", "SQL Injection", "Error, boolean and time based tests on every parameter"),
-    ("xss", "Cross-Site Scripting", "Reflected payloads with context aware confirmation"),
-    ("csrf", "CSRF", "Form token analysis, token-less submissions and cookie flags"),
-    ("open_redirect", "Open Redirect", "External redirect confirmation on URL parameters"),
+    ("sqli", "SQL Injection", "Error, boolean and time based tests across six database families"),
+    ("xss", "Cross-Site Scripting", "Reflected, stored and DOM, across five injection contexts"),
+    ("csrf", "CSRF", "Token analysis, token-less submissions, SameSite and cookie flags"),
+    ("open_redirect", "Open Redirect", "Six bypass shapes, confirmed off-site twice"),
+    ("cmdi", "OS Command Injection", "Blind output and time based shell tests with a zero delay control"),
+    ("traversal", "Path Traversal / LFI", "Encoding and bypass variants against file parameters"),
+    ("ssrf", "SSRF", "Loopback, private ranges and cloud metadata endpoints"),
+    ("xxe", "XXE", "File read entities, parameter entities and XInclude"),
+    ("ssti", "SSTI", "Engine fingerprinting with a safe arithmetic proof"),
+    ("misconfig", "Security Misconfiguration", "Headers, cookie flags, exposed files and directory listing"),
 ]
 
 ALL_CHECK_KEYS = [key for key, _, _ in AVAILABLE_CHECKS]
