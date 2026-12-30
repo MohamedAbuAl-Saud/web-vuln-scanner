@@ -158,6 +158,12 @@ The scanner prefers a missed finding over a wrong one:
 - Open redirect needs the Location header to point at an external host twice.
 - A form with no token field is only raised to High when the server accepts a submission without any token.
 
+## Author
+
+**Mohamed Abualsaud SM**
+
+&copy; 2026 Mohamed Abualsaud SM. All rights reserved.
+
 ## Disclaimer
 
 This tool sends real requests, including payloads that look like attacks, to the target you enter. Run it only against systems you own or have explicit written permission to test. The authors take no responsibility for misuse or damage.
