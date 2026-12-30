@@ -112,9 +112,6 @@ def render_html(result):
          font-size:14px; line-height:1.55; }}
   .wrap {{ max-width:1080px; margin:0 auto; }}
   .brand {{ display:flex; align-items:center; gap:10px; padding-bottom:18px; border-bottom:1px solid #e2e8f0; }}
-  .mark {{ width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
-          background:linear-gradient(140deg,#14b8a6,#0f766e); color:#ffffff; font-weight:700; font-size:13px;
-          box-shadow:0 1px 2px rgba(16,24,40,.08); }}
   .brand strong {{ font-size:14px; display:block; }}
   .brand small {{ color:#5f6b7d; font-size:11.5px; }}
   h1 {{ font-size:22px; margin:22px 0 4px; letter-spacing:-0.01em; }}
@@ -183,7 +180,6 @@ def render_html(result):
 <body>
 <div class="wrap">
   <div class="brand">
-    <span class="mark">WVS</span>
     <span>
       <strong>Web Vulnerability Scanner</strong>
       <small>Confirmed findings report &middot; SQLi &middot; XSS &middot; CSRF &middot; Open redirect</small>

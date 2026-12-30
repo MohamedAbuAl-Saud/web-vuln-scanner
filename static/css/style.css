@@ -59,19 +59,6 @@ code, pre, .mono { font-family: var(--mono); }
   border-bottom: 1px solid var(--line-soft);
 }
 
-.brand-mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(140deg, #14b8a6, #0f766e);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  box-shadow: var(--shadow);
-}
 
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .brand-text strong { font-size: 13.5px; letter-spacing: 0.01em; }
