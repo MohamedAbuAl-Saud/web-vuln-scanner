@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Results - {{ result.target }}{% endblock %}
+{% block content %}
+<section class="panel result-head">
+  <div class="result-title">
+    <div>
+      <h1>Scan results</h1>
+      <p class="sub target-line">{{ result.final_url or result.target }}</p>
+    </div>
+    <div class="export">
+      <a class="btn-ghost" href="{{ url_for('download_json', scan_id=result.scan_id) }}">Export JSON</a>
+      <a class="btn-ghost" href="{{ url_for('download_html', scan_id=result.scan_id) }}">Export HTML</a>
+      <a class="btn-ghost" href="{{ url_for('index') }}">New scan</a>
+    </div>
+  </div>
+  <dl class="run-stats wide">
+    <dt>Duration</dt><dd>{{ '%.1f'|format(result.duration_seconds) }}s</dd>
+    <dt>Pages crawled</dt><dd>{{ result.pages_crawled }}</dd>
+    <dt>Forms found</dt><dd>{{ result.forms_found }}</dd>
+    <dt>Points tested</dt><dd>{{ result.points_tested }}</dd>
+    <dt>Checks</dt><dd>{{ result.checks_run|join(', ') }}</dd>
+  </dl>
+  <div class="severity-row">
+    {% for name in ['Critical', 'High', 'Medium', 'Low', 'Info'] %}
+    <div class="severity-card sev-{{ name|lower }}">
+      <span>{{ name }}</span>
+      <strong>{{ counts[name] }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="layout results-layout">
+  <section class="findings">
+    <h2 class="section-title">Findings ({{ findings|length }})</h2>
+    {% if not findings %}
+    <div class="panel empty-state">
+      <strong>No confirmed findings.</strong>
+      <p>None of the selected checks produced a confirmed vulnerability on the crawled surface. Try a deeper crawl, or add parameters and forms the scanner can reach.</p>
+    </div>
+    {% endif %}
+    {% for finding in findings %}
+    <article class="panel finding sev-border-{{ finding.severity|lower }}" data-severity="{{ finding.severity }}">
+      <header class="finding-head">
+        <span class="badge sev-{{ finding.severity|lower }}">{{ finding.severity }}</span>
+        <span class="check-tag">{{ finding.check }}</span>
+        <span class="confidence">{{ finding.confidence }} confidence</span>
+      </header>
+      <h3>{{ finding.title }}</h3>
+      <dl class="finding-meta">
+        <dt>Request</dt><dd><code>{{ finding.method }} {{ finding.url }}</code></dd>
+        <dt>Parameter</dt><dd><code>{{ finding.parameter }}</code></dd>
+      </dl>
+      <p class="finding-text">{{ finding.description }}</p>
+      <div class="evidence-grid">
+        <div>
+          <h4>Payload</h4>
+          <pre>{{ finding.payload or 'n/a' }}</pre>
+        </div>
+        <div>
+          <h4>Evidence</h4>
+          <pre>{{ finding.evidence }}</pre>
+        </div>
+      </div>
+      <h4>Remediation</h4>
+      <p class="finding-text">{{ finding.remediation }}</p>
+    </article>
+    {% endfor %}
+  </section>
+
+  <aside class="panel passive">
+    <h2>Passive information</h2>
+    <p class="hint">Collected from the first response. Not scored as a vulnerability.</p>
+    <dl class="passive-list">
+      <dt>Server</dt><dd>{{ passive.server or 'not disclosed' }}</dd>
+      <dt>Powered by</dt><dd>{{ passive.powered_by or 'not disclosed' }}</dd>
+      <dt>Technologies</dt><dd>{{ passive.technologies|join(', ') or 'none detected' }}</dd>
+      <dt>Missing headers</dt><dd>{{ passive.missing_headers|join(', ') or 'none' }}</dd>
+      <dt>Present headers</dt><dd>{{ passive.present_headers|join(', ') or 'none' }}</dd>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

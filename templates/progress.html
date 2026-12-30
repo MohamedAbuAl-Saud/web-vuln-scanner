@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Scanning {{ result.target }} - Web Vulnerability Scanner{% endblock %}
+{% block content %}
+<section class="panel" data-scan-id="{{ result.scan_id }}" data-status="running" id="scan-progress">
+  <h1>Scanning</h1>
+  <p class="sub target-line">{{ result.target }}</p>
+  <div class="progress-track"><div class="progress-bar" id="progress-bar" style="width: {{ result.progress }}%"></div></div>
+  <div class="progress-meta">
+    <span id="phase-label">{{ result.phase|capitalize }}</span>
+    <span id="progress-value">{{ result.progress }}%</span>
+  </div>
+  <dl class="run-stats">
+    <dt>Pages crawled</dt><dd id="stat-pages">{{ result.pages_crawled }}</dd>
+    <dt>Injection points tested</dt><dd id="stat-points">{{ result.points_tested }}</dd>
+    <dt>Findings so far</dt><dd id="stat-findings">{{ result.findings|length }}</dd>
+  </dl>
+  <p class="hint">Time based SQL injection tests add a short pause on purpose, so a full scan can take a couple of minutes.</p>
+</section>
+{% endblock %}

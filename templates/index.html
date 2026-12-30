@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}New scan - Web Vulnerability Scanner{% endblock %}
+{% block content %}
+<div class="layout">
+  <section class="panel panel-main">
+    <h1>Scan a target</h1>
+    <p class="sub">Enter a URL. The scanner crawls the site, finds parameters and forms, then confirms each finding with a repeated request before it is reported.</p>
+
+    {% if error %}
+    <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    <form class="scan-form" method="post" action="{{ url_for('create_scan') }}">
+      <label class="field">
+        <span>Target URL</span>
+        <div class="input-row">
+          <input type="text" name="target" value="{{ target }}" placeholder="https://example.com/page.php?id=1" autocomplete="off" spellcheck="false" required>
+          <button class="btn-primary" type="submit">Scan</button>
+        </div>
+      </label>
+
+      <fieldset class="checks">
+        <legend>Checks</legend>
+        {% for key, name, description in checks %}
+        <label class="check">
+          <input type="checkbox" name="checks" value="{{ key }}" {% if key in selected %}checked{% endif %}>
+          <span class="check-body">
+            <strong>{{ name }}</strong>
+            <small>{{ description }}</small>
+          </span>
+        </label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="row-options">
+        <label class="field small">
+          <span>Crawl depth</span>
+          <input type="number" name="depth" value="{{ settings.crawl_depth }}" min="0" max="4">
+        </label>
+        <label class="field small">
+          <span>Max pages</span>
+          <input type="number" name="max_pages" value="{{ settings.max_pages }}" min="1" max="200">
+        </label>
+        <label class="field small">
+          <span>Request timeout</span>
+          <input type="text" value="{{ settings.request_timeout }}s" disabled>
+        </label>
+        <label class="field small">
+          <span>Workers</span>
+          <input type="text" value="{{ settings.max_workers }}" disabled>
+        </label>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel panel-side">
+    <h2>What gets tested</h2>
+    <ul class="spec-list">
+      <li>
+        <strong>SQL Injection</strong>
+        <p>Error signatures for MySQL, MSSQL, PostgreSQL, Oracle and SQLite, boolean true/false response comparison, and time based delays with a zero delay control.</p>
+      </li>
+      <li>
+        <strong>Cross-Site Scripting</strong>
+        <p>Reflection is located first, the injection context is detected, then a context specific payload must return unencoded twice.</p>
+      </li>
+      <li>
+        <strong>CSRF</strong>
+        <p>Token presence, token value across two sessions, token-less POST submissions, state changing GET requests and session cookie flags.</p>
+      </li>
+      <li>
+        <strong>Open Redirect</strong>
+        <p>URL parameters are tested with external destinations and the Location header must point off site, twice, before it counts.</p>
+      </li>
+    </ul>
+    <div class="side-note">
+      <strong>Precision first</strong>
+      <p>Every finding needs a second confirming request and an evidence line. A reflection that is encoded, or a redirect that stays on the same host, is not reported.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

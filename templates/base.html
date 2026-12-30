@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Web Vulnerability Scanner{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="logo">WVS</span>
+      <span class="brand-text">
+        <strong>Web Vulnerability Scanner</strong>
+        <small>SQL Injection &middot; XSS &middot; CSRF &middot; Open Redirect</small>
+      </span>
+    </a>
+    <nav class="topnav">
+      <a class="nav-link" href="{{ url_for('index') }}">New scan</a>
+    </nav>
+  </header>
+
+  <div class="legal">
+    <strong>Authorized testing only.</strong>
+    Scan only systems you own or have written permission to test. Unauthorized scanning can be illegal.
+  </div>
+
+  <main class="shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>Web Vulnerability Scanner &middot; evidence-based checks with double confirmation</span>
+    <span>Built with Flask</span>
+  </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
