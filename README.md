@@ -1,6 +1,6 @@
 # Web Vulnerability Scanner
 
-A Flask web application that runs four focused web vulnerability checks against a target, confirms every finding with a second request, and reports the result with evidence, severity and remediation.
+A Flask web application that runs ten vulnerability classes against a target, confirms every finding with a second request, and reports the result with evidence, severity and remediation.
 
 ![Python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Flask](https://img.shields.io/badge/flask-3.x-black)
@@ -10,7 +10,7 @@ A Flask web application that runs four focused web vulnerability checks against 
 
 ## Screenshots
 
-The dashboard, with the scan form, the four checks and the crawl settings:
+The dashboard, with the scan form, the ten classes and the crawl settings:
 
 ![Scanner dashboard](docs/dashboard-empty.png)
 
@@ -166,10 +166,10 @@ scanner/
   checks/ssti.py        server side template injection
   checks/misconfig.py   headers, cookies, exposed files, directory listing
 templates/              Jinja pages: sidebar shell, form, progress, results
-static/css/style.css    the whole design, one dark theme
+static/css/style.css    the whole design, one light theme
 static/js/app.js        progress polling for the running scan view
 tests/test_web.py       route, API and export tests
-docs/screenshots/       the three screenshots above
+docs/                   the three screenshots above
 ```
 
 `DEVELOPER.md` explains what each module does and how the pieces connect.

@@ -4,7 +4,7 @@ This file explains how the scanner is put together, what every file is responsib
 
 ## The idea in one paragraph
 
-The Flask app takes a URL, starts a scan in a background thread, and shows progress while it works. The scan fetches the target, crawls a small part of the site, builds a list of injection points (query parameters and form fields), runs the four checks against every point, and collects findings. Each finding carries the payload, a line of evidence and a fix. Results live in memory for an hour, so the results page and the two export routes can read them without rescanning.
+The Flask app takes a URL, starts a scan in a background thread, and shows progress while it works. The scan fetches the target, crawls a small part of the site, builds a list of injection points (query parameters and form fields), runs the ten classes against every point, and collects findings. Each finding carries the payload, a line of evidence and a fix. Results live in memory for an hour, so the results page and the two export routes can read them without rescanning.
 
 ## Request flow
 
@@ -88,7 +88,7 @@ Normalises the target: adds a scheme when missing, accepts only http and https, 
 
 `base.html` is the shell: a fixed sidebar with the brand, the contextual navigation and the author block, then a sticky top bar with the breadcrumb and the status chip, the legal banner, the content slot and the footer. `index.html` is the scan form, `progress.html` the live progress view (percent, bar, phase stepper, live counters, confirmed findings), `results.html` the findings view (KPI row, severity chart, colour-coded cards, passive panel).
 
-`static/css/style.css` is the whole design: one dark palette defined as custom properties at the top, severity colours per level, and the components the three pages share. `static/js/app.js` only polls `/api/scan/<id>` and updates the progress view; the API returns `counts` and the six most recent findings so the page can list them while the scan runs.
+`static/css/style.css` is the whole design: one light palette defined as custom properties at the top, severity colours per level, and the components the three pages share. `static/js/app.js` only polls `/api/scan/<id>` and updates the progress view; the API returns `counts` and the six most recent findings so the page can list them while the scan runs.
 
 ### `tests/`
 
