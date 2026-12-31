@@ -209,3 +209,7 @@ This tool sends real requests, including payloads that look like attacks, to the
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Copyright
+
+© 2026 Mohamed Abu Al-Saud Izzat. All rights reserved.
